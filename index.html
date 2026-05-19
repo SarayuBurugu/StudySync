@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StudySync – Dashboard</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+  <!-- ======= NAVBAR ======= -->
+  <nav class="navbar" id="navbar">
+    <div class="nav-inner">
+      <div class="nav-logo">
+        <span class="logo-icon">📚</span>
+        <span class="logo-text">StudySync</span>
+      </div>
+
+      <!-- Hamburger for mobile -->
+      <button class="hamburger" id="hamburger" onclick="toggleMenu()" aria-label="Toggle menu">
+        <span></span><span></span><span></span>
+      </button>
+
+      <ul class="nav-links" id="navLinks">
+        <li><a href="#dashboard" onclick="closeMenu()">Dashboard</a></li>
+        <li><a href="#notes" onclick="closeMenu()">Notes</a></li>
+        <li><a href="#attendance" onclick="closeMenu()">Attendance</a></li>
+        <li><a href="#planner" onclick="closeMenu()">Planner</a></li>
+        <li><a href="#habits" onclick="closeMenu()">Habits</a></li>
+        <li><a href="#gpa" onclick="closeMenu()">GPA</a></li>
+        <li><a href="#flashcards" onclick="closeMenu()">Flashcards</a></li>
+        <li><a href="#studylog" onclick="closeMenu()">Study Log</a></li>
+        <li><a href="#exams" onclick="closeMenu()">Exams</a></li>
+      </ul>
+
+      <div class="nav-actions">
+        <button class="dark-toggle" id="darkToggle" onclick="toggleDarkMode()" title="Toggle dark mode">🌙</button>
+        <button class="logout-btn" onclick="handleLogout()">Logout</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ======= MAIN CONTENT ======= -->
+  <main class="main-content">
+
+    <!-- ======= WELCOME SECTION ======= -->
+    <section class="welcome-section" id="dashboard">
+      <div class="welcome-text">
+        <h1 id="greetingMsg">Good Morning, Student 👋</h1>
+        <p class="motivational-quote" id="quoteText">"The secret of getting ahead is getting started."</p>
+        <p class="current-datetime" id="currentDatetime"></p>
+      </div>
+    </section>
+
+    <!-- ======= OVERVIEW CARDS ======= -->
+    <section class="overview-section">
+      <div class="overview-grid">
+        <div class="overview-card" id="cardNotes">
+          <span class="card-icon">📝</span>
+          <div class="card-info">
+            <p class="card-label">Total Notes</p>
+            <h3 class="card-value" id="statNotes">0</h3>
+          </div>
+        </div>
+        <div class="overview-card" id="cardTasks">
+          <span class="card-icon">✅</span>
+          <div class="card-info">
+            <p class="card-label">Pending Tasks</p>
+            <h3 class="card-value" id="statTasks">0</h3>
+          </div>
+        </div>
+        <div class="overview-card" id="cardAttendance">
+          <span class="card-icon">📅</span>
+          <div class="card-info">
+            <p class="card-label">Attendance</p>
+            <h3 class="card-value" id="statAttendance">--%</h3>
+          </div>
+        </div>
+        <div class="overview-card" id="cardStreak">
+          <span class="card-icon">🔥</span>
+          <div class="card-info">
+            <p class="card-label">Habit Streak</p>
+            <h3 class="card-value" id="statStreak">0 days</h3>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======= NOTES SECTION ======= -->
+    <section class="section-card" id="notes">
+      <h2 class="section-title">📝 My Notes</h2>
+      <div class="notes-input-row">
+        <input type="text" id="noteTitle" placeholder="Note title..." class="input-field" />
+        <textarea id="noteContent" placeholder="Write your note here..." class="input-field textarea-field" rows="2"></textarea>
+        <button class="btn btn-primary" onclick="addNote()">Add Note</button>
+      </div>
+      <div class="notes-grid" id="notesGrid">
+        <!-- Notes will be rendered here by JS -->
+      </div>
+      <p class="empty-state hidden" id="notesEmpty">No notes yet. Add one above!</p>
+    </section>
+
+    <!-- ======= ATTENDANCE SECTION ======= -->
+    <section class="section-card" id="attendance">
+      <h2 class="section-title">📅 Attendance Tracker</h2>
+      <div class="attendance-inputs">
+        <div class="input-group-inline">
+          <label>Total Classes</label>
+          <input type="number" id="totalClasses" class="input-field input-sm" placeholder="e.g. 40" min="0" />
+        </div>
+        <div class="input-group-inline">
+          <label>Attended Classes</label>
+          <input type="number" id="attendedClasses" class="input-field input-sm" placeholder="e.g. 32" min="0" />
+        </div>
+        <button class="btn btn-primary" onclick="calculateAttendance()">Calculate</button>
+      </div>
+
+      <div class="attendance-result" id="attendanceResult">
+        <div class="percentage-display">
+          <span id="attendancePercent">--%</span>
+          <span class="percent-label">Attendance</span>
+        </div>
+        <div class="progress-bar-wrap">
+          <div class="progress-bar" id="attendanceBar"></div>
+        </div>
+        <p class="attendance-message" id="attendanceMsg"></p>
+      </div>
+    </section>
+
+    <!-- ======= POMODORO TIMER SECTION ======= -->
+    <section class="section-card pomodoro-section" id="pomodoro">
+      <h2 class="section-title">⏱ Pomodoro Timer</h2>
+      <div class="pomodoro-container">
+        <div class="timer-circle-wrap">
+          <svg class="timer-svg" viewBox="0 0 200 200">
+            <circle class="timer-track" cx="100" cy="100" r="88" />
+            <circle class="timer-progress" id="timerCircle" cx="100" cy="100" r="88" />
+          </svg>
+          <div class="timer-text" id="timerDisplay">25:00</div>
+        </div>
+        <div class="pomodoro-mode-btns">
+          <button class="mode-btn active" onclick="setMode(25, this)">Pomodoro</button>
+          <button class="mode-btn" onclick="setMode(5, this)">Short Break</button>
+          <button class="mode-btn" onclick="setMode(15, this)">Long Break</button>
+        </div>
+        <div class="timer-controls">
+          <button class="btn btn-primary" onclick="startTimer()">▶ Start</button>
+          <button class="btn btn-secondary" onclick="pauseTimer()">⏸ Pause</button>
+          <button class="btn btn-outline" onclick="resetTimer()">↺ Reset</button>
+        </div>
+        <p class="pomodoro-sessions">Sessions today: <strong id="pomodoroCount">0</strong></p>
+      </div>
+    </section>
+
+    <!-- ======= PLANNER / TO-DO SECTION ======= -->
+    <section class="section-card" id="planner">
+      <h2 class="section-title">📋 Daily Planner</h2>
+      <div class="task-input-row">
+        <input type="text" id="taskInput" class="input-field" placeholder="Add a task..." />
+        <input type="date" id="taskDueDate" class="input-field input-sm" />
+        <button class="btn btn-primary" onclick="addTask()">Add</button>
+      </div>
+      <ul class="task-list" id="taskList">
+        <!-- Tasks rendered here -->
+      </ul>
+      <p class="empty-state hidden" id="tasksEmpty">No tasks yet. Stay on top of your day!</p>
+    </section>
+
+    <!-- ======= HABIT TRACKER SECTION ======= -->
+    <section class="section-card" id="habits">
+      <h2 class="section-title">💪 Habit Tracker</h2>
+      <p class="section-subtitle">Check off your habits daily. Build your streak!</p>
+      <div class="habits-grid" id="habitsGrid">
+        <!-- Habits rendered by JS -->
+      </div>
+    </section>
+
+    <!-- ======= GPA CALCULATOR SECTION ======= -->
+    <section class="section-card" id="gpa">
+      <h2 class="section-title">🎓 GPA Calculator</h2>
+      <p class="section-subtitle">Enter your subjects, grades, and credit hours.</p>
+
+      <div class="gpa-subjects" id="gpaSubjects">
+        <!-- Rows rendered by JS -->
+      </div>
+      <button class="btn btn-outline" onclick="addGpaRow()">+ Add Subject</button>
+      <button class="btn btn-primary" onclick="calculateGPA()" style="margin-left:10px;">Calculate GPA</button>
+
+      <div class="gpa-result hidden" id="gpaResult">
+        <div class="gpa-score" id="gpaScore">0.00</div>
+        <p id="gpaRemark">Keep it up!</p>
+      </div>
+    </section>
+
+    <!-- ======= EXAM COUNTDOWN SECTION ======= -->
+    <section class="section-card" id="exams">
+      <h2 class="section-title">⏳ Exam Countdown</h2>
+      <div class="exam-input-row">
+        <input type="text" id="examName" class="input-field" placeholder="Exam name (e.g. Math Final)" />
+        <input type="date" id="examDate" class="input-field input-sm" />
+        <button class="btn btn-primary" onclick="addExam()">Add Exam</button>
+      </div>
+      <div class="exam-list" id="examList">
+        <!-- Exams rendered here -->
+      </div>
+      <p class="empty-state hidden" id="examsEmpty">No exams added yet. Add one above!</p>
+    </section>
+
+    <!-- ======= FLASHCARDS SECTION ======= -->
+    <section class="section-card" id="flashcards">
+      <h2 class="section-title">🃏 Flashcards</h2>
+
+      <div class="flashcard-input">
+        <input type="text" id="fcDeck" class="input-field input-sm" placeholder="Deck name (e.g. Biology)" />
+        <input type="text" id="fcQuestion" class="input-field" placeholder="Question / Term" />
+        <input type="text" id="fcAnswer" class="input-field" placeholder="Answer / Definition" />
+        <button class="btn btn-primary" onclick="addFlashcard()">Add Card</button>
+      </div>
+
+      <div class="deck-selector" id="deckSelector">
+        <!-- Deck tabs rendered here -->
+      </div>
+
+      <div class="flashcard-viewer hidden" id="flashcardViewer">
+        <div class="flashcard" id="flashcard" onclick="flipCard()">
+          <div class="fc-front" id="fcFront">Click to reveal</div>
+          <div class="fc-back hidden" id="fcBack">Answer</div>
+        </div>
+        <div class="fc-nav">
+          <button class="btn btn-outline" onclick="prevCard()">← Prev</button>
+          <span id="fcProgress">1 / 1</span>
+          <button class="btn btn-outline" onclick="nextCard()">Next →</button>
+        </div>
+        <p class="fc-flip-hint">Click card to flip</p>
+      </div>
+
+      <p class="empty-state hidden" id="flashcardsEmpty">No flashcards yet. Create a deck above!</p>
+    </section>
+
+    <!-- ======= STUDY LOGGER SECTION ======= -->
+    <section class="section-card" id="studylog">
+      <h2 class="section-title">📖 Study Logger</h2>
+      <p class="section-subtitle">Log your study sessions and track total time.</p>
+
+      <div class="studylog-input">
+        <input type="text" id="logSubject" class="input-field" placeholder="Subject (e.g. Physics)" />
+        <input type="number" id="logHours" class="input-field input-sm" placeholder="Hours" min="0" max="24" step="0.5" />
+        <input type="text" id="logNotes" class="input-field" placeholder="What did you cover? (optional)" />
+        <input type="date" id="logDate" class="input-field input-sm" />
+        <button class="btn btn-primary" onclick="addStudyLog()">Log Session</button>
+      </div>
+
+      <div class="studylog-stats">
+        <div class="log-stat-card">
+          <span>📅 Today</span>
+          <strong id="logToday">0h</strong>
+        </div>
+        <div class="log-stat-card">
+          <span>📆 This Week</span>
+          <strong id="logWeek">0h</strong>
+        </div>
+        <div class="log-stat-card">
+          <span>📚 Total</span>
+          <strong id="logTotal">0h</strong>
+        </div>
+      </div>
+
+      <div class="studylog-list" id="studylogList">
+
+      </div>
+      <p class="empty-state hidden" id="studylogEmpty">No study sessions logged yet!</p>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <p>Built with ❤️ using HTML, CSS &amp; JavaScript &nbsp;|&nbsp; StudySync © 2026</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
